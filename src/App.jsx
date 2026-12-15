@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
-import Profile from "./components/Profile";
+import Profile from "./components/profile";
 import { initialPosts } from "./data/posts";
 
 function App() {
