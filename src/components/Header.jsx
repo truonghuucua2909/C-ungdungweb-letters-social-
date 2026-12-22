@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { profileAvatar } from "../data/posts";
 
 function Header({
   page,
@@ -12,114 +13,118 @@ function Header({
   const [showNotifications, setShowNotifications] =
     useState(false);
 
-  const avatar = `${import.meta.env.BASE_URL}Mandan.jpg`;
-
   return (
     <header className="modern-header">
+      <div className="header-inner">
 
-      {/* Logo */}
-      <div
-        className="header-brand"
-        onClick={() => setPage("feed")}
-      >
-        <div className="brand-logo">LS</div>
-
-        <div>
-          <h1>Letters Social</h1>
-          <span>Manchester United Edition</span>
-        </div>
-      </div>
-
-      {/* Tìm kiếm */}
-      <div className="header-search">
-        <span>🔍</span>
-
-        <input
-          type="text"
-          placeholder="Tìm kiếm bài viết..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage("feed");
-          }}
-        />
-      </div>
-
-      {/* Điều hướng */}
-      <nav className="header-navigation">
+        {/* Logo website */}
         <button
-          className={page === "feed" ? "nav-active" : ""}
+          className="header-brand"
           onClick={() => setPage("feed")}
-          title="Bảng tin"
         >
-          🏠
+          <span className="brand-logo">
+            L<span>.</span>
+          </span>
+
+          <span>
+            letters
+            <span className="brand-accent">
+              social
+            </span>
+          </span>
         </button>
 
-        <button
-          className={page === "profile" ? "nav-active" : ""}
-          onClick={() => setPage("profile")}
-          title="Trang cá nhân"
-        >
-          👤
-        </button>
-      </nav>
+        {/* Thanh tìm kiếm */}
+        <div className="header-search">
+          <span>🔍</span>
 
-      {/* Công cụ */}
-      <div className="header-tools">
+          <input
+            type="text"
+            placeholder="Tìm kiếm trên Letters"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
 
-        {/* Dark Mode */}
-        <button
-          className="header-icon"
-          onClick={() => setDarkMode(!darkMode)}
-          title="Đổi chế độ sáng tối"
-        >
-          {darkMode ? "☀️" : "🌙"}
-        </button>
+        {/* Thanh điều hướng */}
+        <nav className="header-navigation">
 
-        {/* Thông báo */}
-        <div className="notification-wrapper">
           <button
-            className="header-icon"
-            onClick={() =>
-              setShowNotifications(!showNotifications)
+            className={
+              page === "feed" ? "nav-active" : ""
             }
-            title="Thông báo"
+            onClick={() => setPage("feed")}
           >
-            🔔
+            <span>🏠</span>
+            Bảng tin
           </button>
 
-          {showNotifications && (
-            <div className="notification-dropdown">
-              <h3>Thông báo</h3>
+          <button
+            className={
+              page === "profile" ? "nav-active" : ""
+            }
+            onClick={() => setPage("profile")}
+          >
+            <span>👤</span>
+            Trang cá nhân
+          </button>
 
-              <div className="notification-item">
-                <span>🎉</span>
-                <div>
-                  <strong>Chào mừng bạn!</strong>
-                  <p>
-                    Chào mừng đến với Letters Social.
-                  </p>
-                </div>
-              </div>
+        </nav>
 
-              <div className="notification-item">
-                <span>⚽</span>
-                <div>
-                  <strong>Manchester United</strong>
-                  <p>Glory Glory Man United!</p>
-                </div>
+        {/* Công cụ */}
+        <div className="header-tools">
+
+          {/* Dark Mode */}
+          <button
+            className="header-icon"
+            onClick={() => setDarkMode(!darkMode)}
+            title="Chuyển chế độ sáng tối"
+          >
+            {darkMode ? "☀️" : "🌙"}
+          </button>
+
+          {/* Thông báo */}
+          <div className="notification-wrapper">
+
+            <button
+              className="header-icon"
+              title="Thông báo"
+              onClick={() =>
+                setShowNotifications(!showNotifications)
+              }
+            >
+              🔔
+            </button>
+
+            {showNotifications && (
+              <div className="notification-dropdown">
+                <h3>Thông báo</h3>
+
+                <p>
+                  Chào mừng bạn đến với Letters Social!
+                </p>
+
+                <small>
+                  Chưa có thông báo mới.
+                </small>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* Ảnh đại diện */}
+          <button
+            className="avatar-button"
+            onClick={() => setPage("profile")}
+            title="Trang cá nhân"
+          >
+            <img
+              className="header-avatar"
+              src={profileAvatar}
+              alt="Ảnh đại diện"
+            />
+          </button>
+
         </div>
-
-        {/* Avatar */}
-        <img
-          className="header-avatar"
-          src={avatar}
-          alt="Trang cá nhân"
-          onClick={() => setPage("profile")}
-        />
       </div>
     </header>
   );

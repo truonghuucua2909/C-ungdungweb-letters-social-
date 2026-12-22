@@ -1,8 +1,10 @@
 
 import { useState } from "react";
+import { profileAvatar } from "../data/posts";
 
 function PostCard({
   post,
+  profileName,
   onLike,
   onComment,
   onDeleteComment,
@@ -10,13 +12,27 @@ function PostCard({
 }) {
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState("");
+  const [preview, setPreview] = useState("");
 
   const comments = post.comments || [];
-
   const isMine = post.author === "Trương Hữu Của";
+  const avatar = profileAvatar;
 
-  const avatar = `${import.meta.env.BASE_URL}Mandan.jpg`;
+  // Hỗ trợ cả một ảnh và nhiều ảnh
+  const images =
+    Array.isArray(post.images) && post.images.length > 0
+      ? post.images
+      : post.image
+        ? [post.image]
+        : [];
 
+  const authorName = isMine
+    ? profileName ??
+      localStorage.getItem("profileName") ??
+      post.author
+    : post.author;
+
+  // Gửi bình luận
   function handleComment(e) {
     e.preventDefault();
 
@@ -26,10 +42,11 @@ function PostCard({
     setComment("");
   }
 
+  // Chia sẻ bài viết
   async function handleShare() {
     try {
       await navigator.clipboard.writeText(
-        `${post.author}\n${post.content}`
+        `${authorName}\n${post.content}`
       );
 
       alert("Đã sao chép nội dung bài viết!");
@@ -48,7 +65,7 @@ function PostCard({
           <img
             className="post-avatar"
             src={avatar}
-            alt="Avatar"
+            alt="Ảnh đại diện"
           />
         ) : (
           <div className="default-avatar">
@@ -57,19 +74,16 @@ function PostCard({
         )}
 
         <div className="post-user">
-          <strong>
-            {isMine
-              ? localStorage.getItem("profileName") ??
-                post.author
-              : post.author}
-          </strong>
-
-          <small>{post.time || "Bài viết"} · 🌐</small>
+          <strong>{authorName}</strong>
+          <small>
+            {post.time || "Bài viết"} · 🌐
+          </small>
         </div>
 
         {isMine && onDeletePost && (
           <button
             className="delete-post"
+            title="Xóa bài viết"
             onClick={() => onDeletePost(post.id)}
           >
             🗑️
@@ -77,37 +91,62 @@ function PostCard({
         )}
       </div>
 
-      {/* Nội dung */}
+      {/* Nội dung bài viết */}
       <p className="social-post-content">
         {post.content}
       </p>
 
-      {/* Hình ảnh */}
-      {post.image && (
+      {/* Hiển thị một ảnh */}
+      {images.length === 1 && (
         <img
           className="social-post-image"
-          src={post.image}
+          src={images[0]}
           alt="Ảnh bài viết"
+          loading="lazy"
+          onClick={() => setPreview(images[0])}
         />
       )}
 
-      {/* Thống kê */}
-      <div className="social-post-stats">
-        <span>❤️ {post.likes} lượt thích</span>
+      {/* Hiển thị nhiều ảnh */}
+      {images.length > 1 && (
+        <div className="post-image-grid">
+          {images.map((src, index) => (
+            <img
+              key={index}
+              src={src}
+              alt={`Ảnh bài viết ${index + 1}`}
+              loading="lazy"
+              onClick={() => setPreview(src)}
+            />
+          ))}
+        </div>
+      )}
 
-        <span
+      {/* Thống kê tương tác */}
+      <div className="social-post-stats">
+        <span>
+          <b className="reaction">♥</b>{" "}
+          {Number(post.likes || 0).toLocaleString("vi-VN")}
+          {" "}lượt thích
+        </span>
+
+        <button
+          type="button"
           className="comment-count"
           onClick={() => setShowComments(!showComments)}
+          aria-expanded={showComments}
         >
           {comments.length} bình luận
-        </span>
+        </button>
       </div>
 
       {/* Các nút tương tác */}
       <div className="social-post-actions">
+
         <button
           className={post.liked ? "liked" : ""}
           onClick={() => onLike(post.id)}
+          aria-pressed={Boolean(post.liked)}
         >
           {post.liked ? "❤️ Đã thích" : "👍 Thích"}
         </button>
@@ -121,6 +160,7 @@ function PostCard({
         <button onClick={handleShare}>
           ↗ Chia sẻ
         </button>
+
       </div>
 
       {/* Khu vực bình luận */}
@@ -134,11 +174,14 @@ function PostCard({
           )}
 
           {comments.map((item) => (
-            <div className="comment-item" key={item.id}>
+            <div
+              className="comment-item"
+              key={item.id}
+            >
               <img
                 className="comment-avatar"
                 src={avatar}
-                alt="Avatar"
+                alt="Ảnh đại diện"
               />
 
               <div className="comment-body">
@@ -149,6 +192,7 @@ function PostCard({
 
               <button
                 className="delete-comment"
+                title="Xóa bình luận"
                 onClick={() =>
                   onDeleteComment(post.id, item.id)
                 }
@@ -165,7 +209,7 @@ function PostCard({
             <img
               className="comment-avatar"
               src={avatar}
-              alt="Avatar"
+              alt="Ảnh đại diện"
             />
 
             <input
@@ -184,6 +228,31 @@ function PostCard({
               Gửi
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Phóng to ảnh */}
+      {preview && (
+        <div
+          className="photo-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xem ảnh bài viết"
+          onClick={() => setPreview("")}
+        >
+          <button
+            className="photo-close"
+            aria-label="Đóng ảnh"
+            onClick={() => setPreview("")}
+          >
+            ✕
+          </button>
+
+          <img
+            src={preview}
+            alt="Ảnh đang xem"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </article>

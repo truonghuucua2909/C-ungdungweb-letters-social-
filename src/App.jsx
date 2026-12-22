@@ -7,10 +7,26 @@ import Profile from "./components/Profile";
 import { initialPosts } from "./data/posts";
 
 function App() {
+  // Khởi tạo dữ liệu bài viết
   const [posts, setPosts] = useState(() => {
     try {
-      const saved = localStorage.getItem("socialPosts");
-      const data = saved ? JSON.parse(saved) : initialPosts;
+      const saved = localStorage.getItem("socialPosts-v2");
+
+      let data = saved ? JSON.parse(saved) : null;
+
+      if (!Array.isArray(data)) {
+        const oldPosts = JSON.parse(
+          localStorage.getItem("socialPosts") || "[]"
+        );
+
+        const customPosts = Array.isArray(oldPosts)
+          ? oldPosts.filter(
+              (post) => Number(post.id) > 1000000
+            )
+          : [];
+
+        data = [...customPosts, ...initialPosts];
+      }
 
       return data.map((post) => ({
         ...post,
@@ -34,7 +50,7 @@ function App() {
   useEffect(() => {
     try {
       localStorage.setItem(
-        "socialPosts",
+        "socialPosts-v2",
         JSON.stringify(posts)
       );
     } catch (error) {
@@ -44,7 +60,10 @@ function App() {
 
   // Chế độ sáng tối
   useEffect(() => {
-    document.body.classList.toggle("dark-mode", darkMode);
+    document.body.classList.toggle(
+      "dark-mode",
+      darkMode
+    );
 
     localStorage.setItem(
       "darkMode",
@@ -52,14 +71,14 @@ function App() {
     );
   }, [darkMode]);
 
-  // Xử lý tìm kiếm - đã sửa lỗi ESLint
+  // Tìm kiếm bài viết
   function handleSearch(value) {
     setSearch(value);
     setShowFeed(true);
     setPage("feed");
   }
 
-  // Lọc bài viết
+  // Lọc kết quả tìm kiếm
   const filteredPosts = posts.filter((post) => {
     const keyword = search.trim().toLowerCase();
 
@@ -79,7 +98,7 @@ function App() {
     );
   });
 
-  // Thích và bỏ thích
+  // Thích và bỏ thích bài viết
   function handleLike(id) {
     setPosts((prev) =>
       prev.map((post) =>
@@ -97,7 +116,7 @@ function App() {
     );
   }
 
-  // Đăng bài viết
+  // Đăng bài viết mới
   function handleAddPost(content, image) {
     const newPost = {
       id: Date.now(),
@@ -158,7 +177,8 @@ function App() {
           ? {
               ...post,
               comments: (post.comments || []).filter(
-                (comment) => comment.id !== commentId
+                (comment) =>
+                  comment.id !== commentId
               ),
             }
           : post
@@ -166,16 +186,17 @@ function App() {
     );
   }
 
-  // Tiêu đề website
+  // Cập nhật tiêu đề website
   useEffect(() => {
     document.title =
       page === "feed"
-        ? `Letters Social - ${posts.length} bài viết`
+        ? "Bảng tin - Letters Social"
         : "Trang cá nhân - Letters Social";
-  }, [posts.length, page]);
+  }, [page]);
 
   return (
     <>
+      {/* Thanh điều hướng */}
       <Header
         page={page}
         setPage={setPage}
@@ -185,9 +206,9 @@ function App() {
         setSearch={handleSearch}
       />
 
-      <main className="page">
+      <main className={`page page-${page}`}>
 
-        {/* Bảng tin */}
+        {/* Trang bảng tin */}
         {page === "feed" && (
           <>
             <div className="feed-toolbar">
@@ -198,6 +219,7 @@ function App() {
               </h2>
 
               <button
+                className="secondary-button"
                 onClick={() =>
                   setShowFeed((prev) => !prev)
                 }
@@ -208,16 +230,22 @@ function App() {
               </button>
             </div>
 
+            {/* Kết quả tìm kiếm */}
             {search.trim() && (
               <div className="search-result">
-                <span>Tìm kiếm: "{search}"</span>
+                <span>
+                  Tìm kiếm: "{search}"
+                </span>
 
-                <button onClick={() => handleSearch("")}>
+                <button
+                  onClick={() => handleSearch("")}
+                >
                   ✕ Xóa tìm kiếm
                 </button>
               </div>
             )}
 
+            {/* Danh sách bài viết */}
             {showFeed && (
               <NewsFeed
                 posts={filteredPosts}
@@ -241,6 +269,7 @@ function App() {
             onDeleteComment={handleDeleteComment}
           />
         )}
+
       </main>
 
       <Footer />
@@ -249,4 +278,3 @@ function App() {
 }
 
 export default App;
-  
