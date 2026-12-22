@@ -1,7 +1,35 @@
+
 export const initialPosts = [
-  { id: 1, author: "Trương Hữu Của", time: "08:30", content: "Hôm nay bắt đầu học React!", likes: 4 },
-  { id: 2, author: "Trần Quốc Bảo", time: "09:15", content: "Mình vừa tạo Component đầu tiên.", likes: 7 },
-  { id: 3, author: "Lê Hoài Nam", time: "10:00", content: "Props giúp tái sử dụng giao diện.", likes: 2 },
-  { id: 4, author: "Phạm Thu Hà", time: "11:20", content: "State thay đổi, giao diện cập nhật.", likes: 9 },
-  { id: 5, author: "Võ Gia Huy", time: "13:45", content: "Cùng xây dựng Letters Social Mini!", likes: 3 }
+  {
+    id: 1,
+    author: "Trương Hữu Của",
+    time: "08:30",
+    content: "Manchester United đội bóng tôi yêu",
+    likes: 4,
+    image: `${import.meta.env.BASE_URL}Mandan.jpg`,
+  },
+  {
+    id: 2,
+    author: "Trần Quốc Bảo",
+    time: "09:15",
+    content: "Mân đàng chuẩn bị xuống hạng",
+    likes: 2000000,
+    image: `${import.meta.env.BASE_URL}bxh.webp`,
+  },
+  {
+    id: 3,
+    author: "Nicola Jackson",
+    time: "10:00",
+    content: "Những người chê bai tôi thì không biết gì về bóng đá",
+    likes: 2,
+    image: `${import.meta.env.BASE_URL}nicola.jpg`,
+  },
+  {
+    id: 4,
+    author: "Nguyễn Tiến Linh",
+    time: "11:20",
+    content: "thể thao là không ngừng bỏ cuộc.",
+    likes: 800000,
+    image: `${import.meta.env.BASE_URL}tienlinh.jpg`,
+  },
 ];
