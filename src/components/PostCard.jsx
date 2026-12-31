@@ -90,12 +90,21 @@ function PostCard({
           </button>
         )}
       </div>
+{/* Nội dung bài viết */}
+<p className="social-post-content">
+  {post.content}
+</p>
 
-      {/* Nội dung bài viết */}
-      <p className="social-post-content">
-        {post.content}
-      </p>
-
+{/* Hiển thị vị trí bài đăng */}
+{post.location &&
+  Number.isFinite(post.location.lat) &&
+  Number.isFinite(post.location.lng) && (
+    <p className="post-location">
+      📍{" "}
+      {post.location.name ||
+        `${post.location.lat.toFixed(5)}, ${post.location.lng.toFixed(5)}`}
+    </p>
+  )}
       {/* Hiển thị một ảnh */}
       {images.length === 1 && (
         <img

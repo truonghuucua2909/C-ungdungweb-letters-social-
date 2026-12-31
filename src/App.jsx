@@ -1,12 +1,38 @@
-
 import { useEffect, useState } from "react";
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+
 import Header from "./components/Header";
-import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
-import Profile from "./components/Profile";
+
+import HomePage from "./pages/HomePage";
+import CreatePostPage from "./pages/CreatePostPage";
+import MapPage from "./pages/MapPage";
+import ProfilePage from "./pages/ProfilePage";
+import AboutPage from "./pages/AboutPage";
+
 import { initialPosts } from "./data/posts";
 
-function App() {
+function AppContent() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const page =
+    {
+      "/": "feed",
+      "/create": "create",
+      "/map": "map",
+      "/profile": "profile",
+      "/about": "about",
+    }[pathname] || "feed";
+
   // Khởi tạo dữ liệu bài viết
   const [posts, setPosts] = useState(() => {
     try {
@@ -39,8 +65,8 @@ function App() {
   });
 
   const [showFeed, setShowFeed] = useState(true);
-  const [page, setPage] = useState("profile");
   const [search, setSearch] = useState("");
+  const [postLocation, setPostLocation] = useState(null);
 
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("darkMode") === "true"
@@ -71,14 +97,17 @@ function App() {
     );
   }, [darkMode]);
 
-  // Tìm kiếm bài viết
+  // Tìm kiếm
   function handleSearch(value) {
     setSearch(value);
     setShowFeed(true);
-    setPage("feed");
+
+    if (pathname !== "/") {
+      navigate("/");
+    }
   }
 
-  // Lọc kết quả tìm kiếm
+  // Lọc bài viết
   const filteredPosts = posts.filter((post) => {
     const keyword = search.trim().toLowerCase();
 
@@ -98,7 +127,7 @@ function App() {
     );
   });
 
-  // Thích và bỏ thích bài viết
+  // Thích và bỏ thích
   function handleLike(id) {
     setPosts((prev) =>
       prev.map((post) =>
@@ -116,13 +145,20 @@ function App() {
     );
   }
 
-  // Đăng bài viết mới
-  function handleAddPost(content, image) {
+  // Đăng bài viết
+  function handleAddPost(
+    content,
+    image,
+    location = null,
+    topic = "Khác"
+  ) {
     const newPost = {
       id: Date.now(),
       author: "Trương Hữu Của",
       content,
       image,
+      location,
+      topic,
       likes: 0,
       liked: false,
       comments: [],
@@ -130,6 +166,10 @@ function App() {
     };
 
     setPosts((prev) => [newPost, ...prev]);
+
+    setPostLocation(null);
+    setSearch("");
+    setShowFeed(true);
   }
 
   // Xóa bài viết
@@ -177,8 +217,7 @@ function App() {
           ? {
               ...post,
               comments: (post.comments || []).filter(
-                (comment) =>
-                  comment.id !== commentId
+                (comment) => comment.id !== commentId
               ),
             }
           : post
@@ -188,88 +227,110 @@ function App() {
 
   // Cập nhật tiêu đề website
   useEffect(() => {
+    const titles = {
+      feed: "Bảng tin",
+      create: "Đăng bài",
+      map: "Bản đồ",
+      profile: "Trang cá nhân",
+      about: "Giới thiệu",
+    };
+
     document.title =
-      page === "feed"
-        ? "Bảng tin - Letters Social"
-        : "Trang cá nhân - Letters Social";
+      titles[page] + " - Letters Social";
   }, [page]);
+
+  // Chọn vị trí rồi chuyển trang đăng bài
+  function chooseLocation(position) {
+    setPostLocation(position);
+    navigate("/create");
+  }
+
+  const actions = {
+    onLike: handleLike,
+    onComment: handleComment,
+    onDeleteComment: handleDeleteComment,
+    onDeletePost: handleDeletePost,
+  };
 
   return (
     <>
-      {/* Thanh điều hướng */}
       <Header
-        page={page}
-        setPage={setPage}
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         search={search}
         setSearch={handleSearch}
       />
 
-      <main className={`page page-${page}`}>
-
-        {/* Trang bảng tin */}
-        {page === "feed" && (
-          <>
-            <div className="feed-toolbar">
-              <h2>
-                {search.trim()
-                  ? `Kết quả tìm kiếm (${filteredPosts.length})`
-                  : "Bảng tin của bạn"}
-              </h2>
-
-              <button
-                className="secondary-button"
-                onClick={() =>
-                  setShowFeed((prev) => !prev)
-                }
-              >
-                {showFeed
-                  ? "Ẩn bảng tin"
-                  : "Hiện bảng tin"}
-              </button>
-            </div>
-
-            {/* Kết quả tìm kiếm */}
-            {search.trim() && (
-              <div className="search-result">
-                <span>
-                  Tìm kiếm: "{search}"
-                </span>
-
-                <button
-                  onClick={() => handleSearch("")}
-                >
-                  ✕ Xóa tìm kiếm
-                </button>
-              </div>
-            )}
-
-            {/* Danh sách bài viết */}
-            {showFeed && (
-              <NewsFeed
+      <main
+        className={`page page-${page} ${
+          page === "feed" ? "feed-page" : ""
+        }`}
+      >
+        <Routes>
+          {/* Trang bảng tin */}
+          <Route
+            path="/"
+            element={
+              <HomePage
                 posts={filteredPosts}
-                onLike={handleLike}
-                onComment={handleComment}
-                onDeleteComment={handleDeleteComment}
-                onDeletePost={handleDeletePost}
+                search={search}
+                clearSearch={() => handleSearch("")}
+                showFeed={showFeed}
+                setShowFeed={setShowFeed}
+                postLocation={postLocation}
+                onSelectLocation={chooseLocation}
+                {...actions}
               />
-            )}
-          </>
-        )}
-
-        {/* Trang cá nhân */}
-        {page === "profile" && (
-          <Profile
-            posts={posts}
-            onLike={handleLike}
-            onAddPost={handleAddPost}
-            onDeletePost={handleDeletePost}
-            onComment={handleComment}
-            onDeleteComment={handleDeleteComment}
+            }
           />
-        )}
 
+          {/* Trang đăng bài */}
+          <Route
+            path="/create"
+            element={
+              <CreatePostPage
+                onAddPost={handleAddPost}
+                postLocation={postLocation}
+                setPostLocation={setPostLocation}
+              />
+            }
+          />
+
+          {/* Trang bản đồ */}
+          <Route
+            path="/map"
+            element={
+              <MapPage
+                postLocation={postLocation}
+                onSelectLocation={chooseLocation}
+              />
+            }
+          />
+
+          {/* Trang cá nhân */}
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                posts={posts}
+                onAddPost={handleAddPost}
+                {...actions}
+              />
+            }
+          />
+
+          {/* Trang giới thiệu */}
+          <Route
+            path="/about"
+            element={<AboutPage />}
+          />
+
+          {/* Đường dẫn không hợp lệ */}
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Routes>
       </main>
 
       <Footer />
@@ -277,4 +338,10 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <AppContent />
+    </BrowserRouter>
+  );
+}

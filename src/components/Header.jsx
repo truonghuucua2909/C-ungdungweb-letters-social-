@@ -1,10 +1,8 @@
-
 import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { profileAvatar } from "../data/posts";
 
 function Header({
-  page,
-  setPage,
   darkMode,
   setDarkMode,
   search,
@@ -13,15 +11,15 @@ function Header({
   const [showNotifications, setShowNotifications] =
     useState(false);
 
+  const navClass = ({ isActive }) =>
+    isActive ? "nav-active" : "";
+
   return (
     <header className="modern-header">
       <div className="header-inner">
 
-        {/* Logo website */}
-        <button
-          className="header-brand"
-          onClick={() => setPage("feed")}
-        >
+        {/* Logo */}
+        <Link to="/" className="header-brand">
           <span className="brand-logo">
             L<span>.</span>
           </span>
@@ -32,7 +30,7 @@ function Header({
               social
             </span>
           </span>
-        </button>
+        </Link>
 
         {/* Thanh tìm kiếm */}
         <div className="header-search">
@@ -46,35 +44,56 @@ function Header({
           />
         </div>
 
-        {/* Thanh điều hướng */}
+        {/* Menu điều hướng */}
         <nav className="header-navigation">
 
-          <button
-            className={
-              page === "feed" ? "nav-active" : ""
-            }
-            onClick={() => setPage("feed")}
+          <NavLink
+            to="/"
+            end
+            className={navClass}
           >
             <span>🏠</span>
             Bảng tin
-          </button>
+          </NavLink>
 
-          <button
-            className={
-              page === "profile" ? "nav-active" : ""
-            }
-            onClick={() => setPage("profile")}
+          <NavLink
+            to="/create"
+            className={navClass}
+          >
+            <span>✍️</span>
+            Đăng bài
+          </NavLink>
+
+          <NavLink
+            to="/map"
+            className={navClass}
+          >
+            <span>📍</span>
+            Bản đồ
+          </NavLink>
+
+          <NavLink
+            to="/profile"
+            className={navClass}
           >
             <span>👤</span>
-            Trang cá nhân
-          </button>
+            Cá nhân
+          </NavLink>
+
+          <NavLink
+            to="/about"
+            className={navClass}
+          >
+            <span>ℹ️</span>
+            Giới thiệu
+          </NavLink>
 
         </nav>
 
         {/* Công cụ */}
         <div className="header-tools">
 
-          {/* Dark Mode */}
+          {/* Chế độ tối */}
           <button
             className="header-icon"
             onClick={() => setDarkMode(!darkMode)}
@@ -85,7 +104,6 @@ function Header({
 
           {/* Thông báo */}
           <div className="notification-wrapper">
-
             <button
               className="header-icon"
               title="Thông báo"
@@ -112,9 +130,9 @@ function Header({
           </div>
 
           {/* Ảnh đại diện */}
-          <button
+          <Link
+            to="/profile"
             className="avatar-button"
-            onClick={() => setPage("profile")}
             title="Trang cá nhân"
           >
             <img
@@ -122,7 +140,7 @@ function Header({
               src={profileAvatar}
               alt="Ảnh đại diện"
             />
-          </button>
+          </Link>
 
         </div>
       </div>
